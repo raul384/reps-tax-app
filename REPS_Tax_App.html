@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REPS Tax App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161c26;
+    --surfaceL: #1d2535;
+    --border:   #242e42;
+    --borderL:  #2d3a4f;
+    --blue:     #2563eb;
+    --blueL:    #3b82f6;
+    --teal:     #0d9488;
+    --green:    #10b981;
+    --greenL:   #34d399;
+    --amber:    #f59e0b;
+    --red:      #ef4444;
+    --text:     #f0f4f8;
+    --textM:    #94a3b8;
+    --textD:    #64748b;
+  }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow: hidden; }
+  * { scrollbar-width: thin; scrollbar-color: #2d3a4f #161c26; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: #161c26; }
+  ::-webkit-scrollbar-thumb { background: #2d3a4f; border-radius: 3px; }
+
+  /* Layout */
+  #app { display: flex; height: 100vh; }
+  #sidebar { width: 220px; min-width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; }
+  #main { flex: 1; overflow-y: auto; }
+
+  /* Sidebar */
+  .logo-area { padding: 24px 18px 20px; border-bottom: 1px solid var(--border); }
+  .logo-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--text); line-height: 1.1; }
+  .logo-sub { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-top: 2px; }
+  .logo-year { font-size: 11px; color: var(--textD); margin-top: 4px; }
+  .nav-area { padding: 14px 10px; flex: 1; }
+  .nav-btn { width: 100%; display: flex; align-items: center; gap: 11px; padding: 10px 14px; background: none; border: 1px solid transparent; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 400; color: var(--textM); text-align: left; margin-bottom: 3px; transition: all .15s; font-family: 'DM Sans', sans-serif; }
+  .nav-btn .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-btn:hover:not(.active) { background: var(--surfaceL); color: var(--text); }
+  .nav-btn.active { background: rgba(37,99,235,0.18); border-color: rgba(37,99,235,0.35); color: var(--blueL); font-weight: 600; }
+  .cpa-box { margin: 0 10px 14px; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); border-radius: 12px; padding: 14px 16px; }
+  .cpa-label { font-size: 11px; font-weight: 700; color: var(--green); letter-spacing: 0.04em; margin-bottom: 5px; }
+  .cpa-text { font-size: 12px; color: var(--textM); line-height: 1.5; margin-bottom: 10px; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--text); transition: all .15s; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+  .btn:hover { filter: brightness(1.15); }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn-danger { color: var(--red); border-color: rgba(239,68,68,0.3); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+  .btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+
+  /* Form elements */
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .lbl { font-size: 11px; font-weight: 700; color: var(--textM); letter-spacing: 0.06em; text-transform: uppercase; }
+  .lbl .req { color: var(--red); }
+  .inp { background: var(--surfaceL); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; color: var(--text); font-size: 13.5px; font-family: 'DM Sans', sans-serif; outline: none; width: 100%; transition: border-color .15s; }
+  .inp:focus { border-color: var(--blue); }
+  .inp::placeholder { color: var(--textD); }
+  select.inp option { background: var(--surfaceL); }
+  textarea.inp { resize: vertical; }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  .stat-card { background: var(--surfaceL); border-radius: 10px; padding: 14px 16px; }
+
+  /* Badge */
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; }
+  .badge-blue { background: rgba(37,99,235,0.15); color: var(--blueL); border: 1px solid rgba(37,99,235,0.3); }
+  .badge-teal { background: rgba(13,148,136,0.15); color: #2dd4bf; border: 1px solid rgba(13,148,136,0.3); }
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--greenL); border: 1px solid rgba(16,185,129,0.3); }
+  .badge-amber { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+  /* Progress */
+  .prog-track { background: var(--surfaceL); border-radius: 6px; height: 7px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 6px; transition: width 0.8s ease; }
+
+  /* Grid */
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+
+  /* Table */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { padding: 11px 14px; text-align: left; font-size: 10.5px; font-weight: 700; color: var(--textD); letter-spacing: 0.07em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .tbl td { padding: 11px 14px; font-size: 13px; border-bottom: 1px solid rgba(36,46,66,0.5); vertical-align: middle; }
+  .tbl tr:hover td { background: var(--surfaceL); }
+  .tbl tr:last-child td { border-bottom: none; }
+
+  /* Modal */
+  #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 1000; align-items: center; justify-content: center; }
+  #modal-overlay.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--borderL); border-radius: 16px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.7); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .modal-head h3 { font-family: 'DM Serif Display', serif; font-size: 19px; color: var(--text); }
+  .modal-close { background: none; border: none; color: var(--textM); font-size: 20px; cursor: pointer; line-height: 1; padding: 2px 6px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding-top: 6px; }
+
+  /* Toast */
+  #toast { position: fixed; top: 20px; right: 20px; z-index: 2000; padding: 12px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 500; display: none; animation: toastIn .25s ease; max-width: 300px; }
+  .toast-ok  { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: var(--greenL); }
+  .toast-err { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: var(--red); }
+  .toast-info { background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.4); color: var(--blueL); }
+  @keyframes toastIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Page padding */
+  .page { padding: 30px 32px; }
+
+  /* Section headers */
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); margin-bottom: 4px; }
+  .page-sub { font-size: 13.5px; color: var(--textM); margin-bottom: 26px; }
+
+  /* Timer */
+  .timer-box { font-family: 'Courier New', monospace; font-size: 40px; font-weight: 700; color: var(--textD); background: var(--surfaceL); border: 1px solid var(--border); border-radius: 12px; padding: 12px 24px; min-width: 175px; text-align: center; letter-spacing: 2px; transition: all .3s; }
+  .timer-box.running { color: var(--green); border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.07); }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* Checkbox row */
+  .check-row { display: flex; align-items: center; gap: 10px; background: var(--surfaceL); border-radius: 10px; padding: 12px 14px; }
+  .check-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
+  .check-row label { font-size: 13px; color: var(--textM); cursor: pointer; }
+
+  /* Callout */
+  .callout { border-radius: 10px; padding: 13px 16px; display: flex; gap: 12px; align-items: flex-start; }
+  .callout-amber { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); }
+  .callout-blue  { background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); }
+  .callout-green { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+  .callout-body  { font-size: 12px; color: var(--textM); line-height: 1.55; }
+  .callout-amber .callout-title { color: var(--amber); }
+  .callout-blue  .callout-title { color: var(--blueL); }
+  .callout-green .callout-title { color: var(--greenL); }
+
+  /* Scrollable page content */
+  #main > .page { min-height: 100%; }
+
+  /* Avatar */
+  .avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+
+  /* Ring SVG anim */
+  .ring-circle { transition: stroke-dashoffset 1s ease; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="logo-area">
+      <div class="logo-title">REPS</div>
+      <div class="logo-sub">Tax App</div>
+      <div class="logo-year">2025 Tax Year</div>
+    </div>
+    <nav class="nav-area">
+      <button class="nav-btn active" data-page="dashboard" onclick="nav('dashboard')">
+        <span class="nav-icon">◈</span> Dashboard
+      </button>
+      <button class="nav-btn" data-page="log" onclick="nav('log')">
+        <span class="nav-icon">⊕</span> Log Hours
+      </button>
+      <button class="nav-btn" data-page="entries" onclick="nav('entries')">
+        <span class="nav-icon">≡</span> Time Entries
+      </button>
+      <button class="nav-btn" data-page="properties" onclick="nav('properties')">
+        <span class="nav-icon">⌂</span> Properties
+      </button>
+      <button class="nav-btn" data-page="participants" onclick="nav('participants')">
+        <span class="nav-icon">◉</span> Participants
+      </button>
+    </nav>
+    <div class="cpa-box">
+      <div class="cpa-label">📋 REPS ON TRACK</div>
+      <div class="cpa-text">750 hrs required. You've logged <strong style="color:var(--text);">512 hrs</strong>.</div>
+      <button class="btn btn-green btn-sm" onclick="showToast('Calendly booking available in full version','info')" style="width:100%;justify-content:center;">Schedule CPA Review</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─── STATE ──────────────────────────────────────────────────────────────────
+const CATS = ['Property Management','Tenant Communication','Repairs & Maintenance',
+  'Cleaning & Turnover','Marketing & Advertising','Bookkeeping & Admin',
+  'Property Inspections','Lease Negotiations','Legal & Compliance','Education & Research'];
+const ROLES = ['Primary Investor','Co-Owner / Spouse','Property Manager','Contractor','Bookkeeper','Other'];
+const AVATAR_COLORS = [
+  {bg:'rgba(37,99,235,0.18)',border:'rgba(37,99,235,0.4)',text:'#60a5fa'},
+  {bg:'rgba(13,148,136,0.18)',border:'rgba(13,148,136,0.4)',text:'#2dd4bf'},
+  {bg:'rgba(245,158,11,0.18)',border:'rgba(245,158,11,0.4)',text:'#fbbf24'},
+  {bg:'rgba(168,85,247,0.18)',border:'rgba(168,85,247,0.4)',text:'#c084fc'},
+];
+
+let S = {
+  page: 'dashboard',
+  nextId: 200,
+  timer: { running: false, seconds: 0, propId: '', cat: '', interval: null },
+  properties: [
+    {id:1,name:'Riverside Duplex',type:'LTR',address:'1204 River Rd, Austin TX 78701',purchaseDate:'2021-03-15',notes:'2-unit residential, long-term tenants',active:true,hours:312},
+    {id:2,name:'Downtown STR Suite',type:'STR',address:'88 Commerce St #4B, Nashville TN 37201',purchaseDate:'2022-07-22',notes:'Airbnb — avg 85% occupancy',active:true,hours:198},
+    {id:3,name:'Lakeview Ranch House',type:'STR',address:'55 Pine Lake Dr, Lake Travis TX 78669',purchaseDate:'2023-01-10',notes:'VRBO — seasonal peaks in summer',active:true,hours:145},
+    {id:4,name:'Eastside Triplex',type:'LTR',address:'302 E 7th St, Denver CO 80203',purchaseDate:'2020-06-30',notes:'3-unit, 1 unit currently vacant',active:true,hours:95},
+    {id:5,name:'Sunbelt Condo',type:'LTR',address:'7700 Sunbelt Blvd #12, Phoenix AZ 85001',purchaseDate:'2019-11-05',notes:'Converted from primary residence 2021',active:false,hours:0},
+  ],
+  participants: [
+    {id:1,name:'Alex Morgan',role:'Primary Investor',main:true,notes:'Manages all properties full-time',active:true,hours:512},
+    {id:2,name:'Jordan Morgan',role:'Co-Owner / Spouse',main:false,notes:'Assists with STR guest communications',active:true,hours:238},
+    {id:3,name:'Sam Reyes',role:'Property Manager',main:false,notes:'Contracted for Denver triplex',active:true,hours:180},
+  ],
+  entries: [
+    {id:1,date:'2025-10-05',duration:2.5,cat:'Property Management',activity:'Coordinating HVAC repair with contractor',propId:1,partId:1},
+    {id:2,date:'2025-10-04',duration:1.0,cat:'Tenant Communication',activity:'Guest check-in instructions & welcome message',propId:2,partId:2},
+    {id:3,date:'2025-10-04',duration:3.0,cat:'Bookkeeping & Admin',activity:'Q3 income/expense reconciliation',propId:1,partId:1},
+    {id:4,date:'2025-10-03',duration:1.5,cat:'Repairs & Maintenance',activity:'Deck staining and weatherproofing',propId:3,partId:1},
+    {id:5,date:'2025-10-02',duration:0.75,cat:'Marketing & Advertising',activity:'Updated listing photos on VRBO',propId:3,partId:2},
+    {id:6,date:'2025-10-01',duration:2.0,cat:'Property Inspections',activity:'Move-out inspection with photo documentation',propId:4,partId:3},
+  ],
+};
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+const fmt  = n => parseFloat(n).toFixed(1);
+const pct  = (a,b) => Math.min(100, Math.round(a/b*100));
+const ini  = n => n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const prop = id => S.properties.find(p=>p.id===id);
+const part = id => S.participants.find(p=>p.id===id);
+const typeColor = t => t==='STR' ? 'teal' : 'blue';
+
+function fmtTimer(s) {
+  return [Math.floor(s/3600), Math.floor((s%3600)/60), s%60]
+    .map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast-'+type;
+  t.style.display = 'block';
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>{ t.style.display='none'; }, 2800);
+}
+
+function openModal(html) {
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function progBar(val, max, color) {
+  const w = pct(val,max);
+  return `<div class="prog-track"><div class="prog-fill" style="width:${w}%;background:${color};"></div></div>`;
+}
+
+function nav(page) {
+  S.page = page;
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === page);
+  });
+  render();
+}
+
+// ─── RENDER ROUTER ──────────────────────────────────────────────────────────
+function render() {
+  const m = document.getElementById('main');
+  m.scrollTop = 0;
+  const pages = { dashboard: renderDashboard, log: renderLog, entries: renderEntries, properties: renderProperties, participants: renderParticipants };
+  pages[S.page]();
+}
+
+// ─── DASHBOARD ──────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const rH=512,rR=750,sH=198,sR=500;
+  const mLabels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'];
+  const mHours=[28,34,41,38,52,48,55,62,71,83];
+  const maxM=83;
+  const cats=[
+    {n:'Property Management',h:210,c:'var(--blue)'},
+    {n:'Tenant Communication',h:95,c:'var(--teal)'},
+    {n:'Bookkeeping & Admin',h:88,c:'var(--amber)'},
+    {n:'Repairs & Maintenance',h:72,c:'var(--green)'},
+    {n:'Property Inspections',h:47,c:'#a855f7'},
+  ];
+
+  const bars = mLabels.map((m,i)=>`
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div style="font-size:9px;color:var(--textD);">${mHours[i]}</div>
+      <div style="width:100%;border-radius:4px 4px 0 0;background:${i===9?'var(--blue)':'var(--surfaceL)'};height:${Math.round(mHours[i]/maxM*90)}px;min-height:4px;border:1px solid ${i===9?'var(--blue)':'var(--border)'};"></div>
+      <div style="font-size:9px;color:var(--textD);">${m}</div>
+    </div>`).join('');
+
+  const catBars = cats.map(c=>`
+    <div style="margin-bottom:11px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--textM);margin-bottom:5px;">
+        <span>${c.n}</span><strong style="color:var(--text);">${c.h}h</strong>
+      </div>
+      ${progBar(c.h,210,c.c)}
+    </div>`).join('');
+
+  // SVG ring helper
+  const ring = (val, max, color, size=110) => {
+    const r=(size-14)/2, circ=2*Math.PI*r, p=Math.min(1,val/max);
+    const off = circ*(1-p);
+    return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg);" viewBox="0 0 ${size} ${size}">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--surfaceL)" stroke-width="9"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="9"
+        stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" class="ring-circle"/>
+    </svg>`;
+  };
+
+  document.getElementById('main').innerHTML = `<div class="page">
+    <div style="margin-bottom:24px;">
+      <div class="page-title">Good morning, Alex.</div>
+      <div style="font-size:14px;color:var(--textM);">Here's your REPS qualification status for 2025.</div>
+    </div>
+
+    <div class="g4" style="margin-bottom:20px;">
+      ${[
+        {label:'Hours Logged',val:'512',sub:'across all properties',color:'var(--blue)',icon:'⏱'},
+        {label:'Active Properties',val:S.properties.filter(p=>p.active).length,sub:'2 LTR · 2 STR',color:'var(--teal)',icon:'⌂'},
+        {label:'Participants',val:S.participants.filter(p=>p.active).length,sub:'tracking this year',color:'var(--amber)',icon:'◉'},
+        {label:'Entries This Month',val:S.entries.length,sub:'October 2025',color:'var(--green)',icon:'📋'},
+      ].map(c=>`<div class="card" style="border-top:3px solid ${c.color};padding:18px 20px;">
+        <div style="font-size:20px;margin-bottom:8px;">${c.icon}</div>
+        <div style="font-size:28px;font-weight:700;color:var(--text);line-height:1;">${c.val}</div>
+        <div style="font-size:12px;color:var(--textM);margin-top:4px;">${c.label}</div>
+        <div style="font-size:11px;color:var(--textD);margin-top:2px;">${c.sub}</div>
+      </div>`).join('')}
+    </div>
+
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;">REPS Qualification</div>
+            <div style="font-size:12px;color:var(--textM);margin-bottom:14px;">Real Estate Professional Status · 750 hrs required</div>
+          </div>
+          <div style="position:relative;width:110px;height:110px;flex-shrink:0;">
+            ${ring(rH,rR,'var(--blue)')}
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <span style="font-size:20px;font-weight:700;color:var(--text);">${pct(rH,rR)}%</span>
+              <span style="font-size:10px;color:var(--textM);">done</span>
+            </div>
+          </div>
+        </div>
+        ${progBar(rH,rR,'var(--blue)')}
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--textM);margin-top:10px;margin-bottom:14px;">
+          <span><strong style="color:var(--text);">${rH} hrs</strong> logged</span>
+          <span><strong style="color:var(--text);">${rR-rH} hrs</strong> remaining</span>
+        </div>
+        ${['750+ total hours — on track','More RE hours than other profession ✓','Contemporaneous documentation'].map((t,i)=>`
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--textM);margin-bottom:6px;">
+            <span style="color:${i===2?'var(--amber)':'var(--green)'};font-size:14px;">${i===2?'○':'✓'}</span>${t.replace(' ✓','')}
+          </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;">STR Material Participation</div>
+            <div style="font-size:12px;color:var(--textM);margin-bottom:14px;">Short-Term Rental Loophole</div>
+          </div>
+          <div style="position:relative;width:110px;height:110px;flex-shrink:0;">
+            ${ring(sH,sR,'var(--teal)')}
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <span style="font-size:20px;font-weight:700;color:var(--text);">${pct(sH,sR)}%</span>
+              <span style="font-size:10px;color:var(--textM);">done</span>
+            </div>
+          </div>
+        </div>
+        ${progBar(sH,sR,'var(--teal)')}
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--textM);margin-top:10px;margin-bottom:14px;">
+          <span><strong style="color:var(--text);">${sH} hrs</strong> logged</span>
+          <span><strong style="color:var(--text);">${sR-sH} hrs</strong> to Test 1</span>
+        </div>
+        ${['Test 1: 500+ hours — in progress (198/500)','Test 3: 100+ hrs & more than any other ✓','Test 4: 100+ hrs & ≥ all others ✓'].map((t,i)=>`
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--textM);margin-bottom:6px;">
+            <span style="color:${i===0?'var(--amber)':'var(--green)'};font-size:14px;">${i===0?'○':'✓'}</span>${t.replace(' ✓','')}
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:18px;">Hours by Month — 2025</div>
+        <div style="display:flex;align-items:flex-end;gap:6px;height:110px;">${bars}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:16px;">By Category</div>
+        ${catBars}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── LOG HOURS ───────────────────────────────────────────────────────────────
+function renderLog() {
+  const propOpts = S.properties.filter(p=>p.active).map(p=>`<option value="${p.id}">${p.name} (${p.type})</option>`).join('');
+  const partOpts = S.participants.filter(p=>p.active).map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  const catOpts  = CATS.map(c=>`<option value="${c}">${c}</option>`).join('');
+  const today    = new Date().toISOString().split('T')[0];
+  const timerRunning = S.timer.running;
+
+  document.getElementById('main').innerHTML = `<div class="page" style="max-width:720px;">
+    <div class="page-title">Log Hours</div>
+    <div class="page-sub">Record real estate professional activities for IRS documentation.</div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px;">⏱ Live Timer</div>
+      <div class="g2" style="margin-bottom:16px;">
+        <div class="field">
+          <label class="lbl">Property</label>
+          <select class="inp" id="t-prop">${propOpts}</select>
+        </div>
+        <div class="field">
+          <label class="lbl">Category</label>
+          <select class="inp" id="t-cat">${catOpts}</select>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;">
+        <div class="timer-box ${timerRunning?'running':''}" id="timer-disp">${fmtTimer(S.timer.seconds)}</div>
+        <button class="btn ${timerRunning?'btn-danger':'btn-green'}" id="timer-btn" onclick="toggleTimer()" style="padding:12px 28px;font-size:15px;">
+          ${timerRunning?'■ Stop &amp; Log':'▶ Start Timer'}
+        </button>
+        ${timerRunning?'<span style="font-size:12px;color:var(--green);animation:pulse 2s infinite;">● Recording</span>':''}
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:18px;">Manual Entry</div>
+      <div class="g2" style="margin-bottom:14px;">
+        <div class="field">
+          <label class="lbl">Date <span class="req">*</span></label>
+          <input class="inp" type="date" id="f-date" value="${today}">
+        </div>
+        <div class="field">
+          <label class="lbl">Duration (hours) <span class="req">*</span></label>
+          <input class="inp" type="number" id="f-dur" placeholder="e.g. 2.5" step="0.25" min="0.1" max="24">
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:14px;">
+        <div class="field">
+          <label class="lbl">Category <span class="req">*</span></label>
+          <select class="inp" id="f-cat"><option value="">Select…</option>${catOpts}</select>
+        </div>
+        <div class="field">
+          <label class="lbl">Activity <span class="req">*</span></label>
+          <input class="inp" id="f-act" placeholder="Brief description of activity">
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:14px;">
+        <div class="field">
+          <label class="lbl">Property <span class="req">*</span></label>
+          <select class="inp" id="f-prop"><option value="">Select…</option>${propOpts}</select>
+        </div>
+        <div class="field">
+          <label class="lbl">Participant <span class="req">*</span></label>
+          <select class="inp" id="f-part"><option value="">Select…</option>${partOpts}</select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:18px;">
+        <label class="lbl">Notes (optional)</label>
+        <textarea class="inp" id="f-notes" rows="3" placeholder="Additional context for audit documentation…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn" onclick="clearLog()">Clear</button>
+        <button class="btn btn-primary" onclick="submitEntry()">+ Add Entry</button>
+      </div>
+    </div>
+  </div>`;
+
+  // Sync timer prop/cat if running
+  if (S.timer.running) {
+    const tp = document.getElementById('t-prop');
+    const tc = document.getElementById('t-cat');
+    if (tp && S.timer.propId) tp.value = S.timer.propId;
+    if (tc && S.timer.cat)    tc.value = S.timer.cat;
+  }
+
+  // Tick if running
+  if (S.timer.running && !S.timer._bound) {
+    S.timer._bound = true;
+  }
+}
+
+function toggleTimer() {
+  if (!S.timer.running) {
+    S.timer.propId = document.getElementById('t-prop').value;
+    S.timer.cat    = document.getElementById('t-cat').value;
+    S.timer.running = true;
+    S.timer.interval = setInterval(() => {
+      S.timer.seconds++;
+      const d = document.getElementById('timer-disp');
+      if (d) { d.textContent = fmtTimer(S.timer.seconds); d.classList.add('running'); }
+    }, 1000);
+    document.getElementById('timer-btn').innerHTML = '■ Stop &amp; Log';
+    document.getElementById('timer-btn').className = 'btn btn-danger';
+    document.getElementById('timer-btn').insertAdjacentHTML('afterend','<span id="rec-dot" style="font-size:12px;color:var(--green);margin-left:12px;">● Recording</span>');
+  } else {
+    clearInterval(S.timer.interval);
+    const hrs = Math.max(0.25, Math.round((S.timer.seconds/3600)*4)/4);
+    S.timer.running = false;
+    S.timer.seconds = 0;
+
+    // Pre-fill form
+    const fp = document.getElementById('f-prop');
+    const fc = document.getElementById('f-cat');
+    const fd = document.getElementById('f-dur');
+    if (fp) fp.value = S.timer.propId;
+    if (fc) fc.value = S.timer.cat;
+    if (fd) fd.value = hrs.toFixed(2);
+
+    const d = document.getElementById('timer-disp');
+    if (d) { d.textContent = '00:00:00'; d.classList.remove('running'); }
+    const b = document.getElementById('timer-btn');
+    if (b) { b.innerHTML = '▶ Start Timer'; b.className = 'btn btn-green'; }
+    const dot = document.getElementById('rec-dot');
+    if (dot) dot.remove();
+    showToast('Timer stopped — entry pre-filled below', 'info');
+  }
+}
+
+function clearLog() {
+  const today = new Date().toISOString().split('T')[0];
+  ['f-dur','f-cat','f-act','f-prop','f-part','f-notes'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  const fd = document.getElementById('f-date'); if (fd) fd.value = today;
+}
+
+function submitEntry() {
+  const date  = document.getElementById('f-date').value;
+  const dur   = document.getElementById('f-dur').value;
+  const cat   = document.getElementById('f-cat').value;
+  const act   = document.getElementById('f-act').value.trim();
+  const propId= document.getElementById('f-prop').value;
+  const partId= document.getElementById('f-part').value;
+  if (!date||!dur||!cat||!act||!propId||!partId) { showToast('Please fill in all required fields','err'); return; }
+  S.entries.unshift({id:S.nextId++, date, duration:parseFloat(dur), cat, activity:act, propId:parseInt(propId), partId:parseInt(partId)});
+  clearLog();
+  showToast('Entry logged successfully ✓','ok');
+}
+
+// ─── TIME ENTRIES ────────────────────────────────────────────────────────────
+function renderEntries() {
+  const total = S.entries.reduce((s,e)=>s+e.duration,0);
+  const sorted = [...S.entries].sort((a,b)=>b.date.localeCompare(a.date));
+
+  const rows = sorted.map(e => {
+    const p = prop(e.propId), pt = part(e.partId);
+    return `<tr>
+      <td style="color:var(--textM);">${e.date}</td>
+      <td><strong style="color:var(--text);">${fmt(e.duration)}</strong><span style="font-size:11px;color:var(--textD);"> hrs</span></td>
+      <td><span class="badge badge-blue" style="font-size:10px;">${e.cat.split(' ').slice(0,2).join(' ')}</span></td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${e.activity}</td>
+      <td>${p?`<div>${p.name}</div><span class="badge badge-${typeColor(p.type)}" style="font-size:10px;margin-top:3px;">${p.type}</span>`:'-'}</td>
+      <td style="color:var(--textM);">${pt?pt.name:'-'}</td>
+      <td><button onclick="deleteEntry(${e.id})" style="background:none;border:none;color:var(--textD);cursor:pointer;font-size:15px;padding:2px 6px;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--textD)'">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('main').innerHTML = `<div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;">
+      <div>
+        <div class="page-title">Time Entries</div>
+        <div style="font-size:13.5px;color:var(--textM);">${S.entries.length} entries · ${fmt(total)} total hours</div>
+      </div>
+      <button class="btn btn-sm" onclick="showToast('CSV export available in full version','info')">↓ Export CSV</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="tbl">
+        <thead><tr>
+          <th>Date</th><th>Hrs</th><th>Category</th><th>Activity</th><th>Property</th><th>Participant</th><th></th>
+        </tr></thead>
+        <tbody>${rows||`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--textD);">No entries yet — go to Log Hours to add one</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function deleteEntry(id) {
+  S.entries = S.entries.filter(e=>e.id!==id);
+  showToast('Entry deleted','ok');
+  renderEntries();
+}
+
+// ─── PROPERTIES ──────────────────────────────────────────────────────────────
+function renderProperties() {
+  const active   = S.properties.filter(p=>p.active);
+  const archived = S.properties.filter(p=>!p.active);
+  const totalHrs = S.properties.reduce((s,p)=>s+p.hours,0);
+
+  const propCards = active.map(p=>`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:4px;">
+            <div style="font-size:15px;font-weight:600;color:var(--text);">${p.name}</div>
+            <span class="badge badge-${typeColor(p.type)}">${p.type}</span>
+          </div>
+          <div style="font-size:12px;color:var(--textM);">${p.address||''}</div>
+        </div>
+        <div style="display:flex;gap:7px;">
+          <button class="btn btn-xs" onclick="editProp(${p.id})">Edit</button>
+          <button class="btn btn-xs btn-danger" onclick="archiveProp(${p.id})">Archive</button>
+        </div>
+      </div>
+      <div class="g2" style="gap:10px;">
+        <div class="stat-card"><div style="font-size:20px;font-weight:700;color:var(--text);">${fmt(p.hours)}</div><div style="font-size:11px;color:var(--textD);margin-top:2px;">Hours this year</div></div>
+        <div class="stat-card"><div style="font-size:12px;color:var(--textM);">${p.purchaseDate||'—'}</div><div style="font-size:11px;color:var(--textD);margin-top:2px;">Purchase date</div></div>
+      </div>
+      ${p.notes?`<div style="font-size:12px;color:var(--textD);margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">${p.notes}</div>`:''}
+    </div>`).join('');
+
+  const archCards = archived.map(p=>`
+    <div class="card" style="opacity:.55;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <span style="font-size:13.5px;color:var(--text);">${p.name}</span>
+        <span class="badge badge-${typeColor(p.type)}">${p.type}</span>
+      </div>
+      <button class="btn btn-xs" onclick="restoreProp(${p.id})">Restore</button>
+    </div>`).join('');
+
+  document.getElementById('main').innerHTML = `<div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;">
+      <div>
+        <div class="page-title">Properties</div>
+        <div style="font-size:13.5px;color:var(--textM);">${active.length} active · ${archived.length} archived</div>
+      </div>
+      <button class="btn btn-primary" onclick="addProp()">+ Add Property</button>
+    </div>
+
+    <div class="g4" style="margin-bottom:22px;">
+      ${[
+        {label:'Total Properties',val:S.properties.length,color:'var(--blue)'},
+        {label:'Long-Term Rentals',val:S.properties.filter(p=>p.type==='LTR').length,color:'var(--blue)'},
+        {label:'Short-Term Rentals',val:S.properties.filter(p=>p.type==='STR').length,color:'var(--teal)'},
+        {label:'Total Hours Logged',val:fmt(totalHrs),color:'var(--green)'},
+      ].map(s=>`<div class="stat-card" style="border-top:2px solid ${s.color};">
+        <div style="font-size:22px;font-weight:700;color:var(--text);">${s.val}</div>
+        <div style="font-size:11px;color:var(--textM);margin-top:3px;">${s.label}</div>
+      </div>`).join('')}
+    </div>
+
+    <div class="g2" style="margin-bottom:${archived.length?'22px':'0'};">${propCards}</div>
+    ${archived.length?`<div style="font-size:11px;font-weight:700;color:var(--textD);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">Archived</div><div class="g2">${archCards}</div>`:''}
+  </div>`;
+}
+
+function addProp() {
+  openModal(`
+    <div class="modal-head">
+      <h3>Add Property</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="lbl">Property Name <span class="req">*</span></label><input class="inp" id="m-name" placeholder="e.g. Riverside Duplex"></div>
+      <div class="field"><label class="lbl">Rental Type <span class="req">*</span></label>
+        <select class="inp" id="m-type"><option value="LTR">LTR — Long-Term Rental</option><option value="STR">STR — Short-Term Rental</option></select>
+      </div>
+      <div class="field"><label class="lbl">Address</label><input class="inp" id="m-addr" placeholder="Street, City, State ZIP"></div>
+      <div class="field"><label class="lbl">Purchase Date</label><input class="inp" type="date" id="m-date"></div>
+      <div class="field"><label class="lbl">Notes</label><textarea class="inp" id="m-notes" rows="2" placeholder="Any notes about this property…"></textarea></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProp(null)">Add Property</button>
+      </div>
+    </div>`);
+}
+
+function editProp(id) {
+  const p = prop(id);
+  openModal(`
+    <div class="modal-head">
+      <h3>Edit: ${p.name}</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="lbl">Property Name <span class="req">*</span></label><input class="inp" id="m-name" value="${p.name}"></div>
+      <div class="field"><label class="lbl">Rental Type <span class="req">*</span></label>
+        <select class="inp" id="m-type"><option value="LTR" ${p.type==='LTR'?'selected':''}>LTR — Long-Term Rental</option><option value="STR" ${p.type==='STR'?'selected':''}>STR — Short-Term Rental</option></select>
+      </div>
+      <div class="field"><label class="lbl">Address</label><input class="inp" id="m-addr" value="${p.address||''}"></div>
+      <div class="field"><label class="lbl">Purchase Date</label><input class="inp" type="date" id="m-date" value="${p.purchaseDate||''}"></div>
+      <div class="field"><label class="lbl">Notes</label><textarea class="inp" id="m-notes" rows="2">${p.notes||''}</textarea></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProp(${id})">Save Changes</button>
+      </div>
+    </div>`);
+}
+
+function saveProp(id) {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { showToast('Property name is required','err'); return; }
+  const data = { name, type:document.getElementById('m-type').value, address:document.getElementById('m-addr').value, purchaseDate:document.getElementById('m-date').value, notes:document.getElementById('m-notes').value };
+  if (id) {
+    S.properties = S.properties.map(p=>p.id===id?{...p,...data}:p);
+    showToast('Property updated ✓','ok');
+  } else {
+    S.properties.push({...data, id:S.nextId++, active:true, hours:0});
+    showToast('Property added ✓','ok');
+  }
+  closeModal(); renderProperties();
+}
+
+function archiveProp(id) { S.properties = S.properties.map(p=>p.id===id?{...p,active:false}:p); showToast('Property archived','info'); renderProperties(); }
+function restoreProp(id) { S.properties = S.properties.map(p=>p.id===id?{...p,active:true}:p); showToast('Property restored ✓','ok'); renderProperties(); }
+
+// ─── PARTICIPANTS ─────────────────────────────────────────────────────────────
+function renderParticipants() {
+  const sorted = [...S.participants].sort((a,b)=>b.hours-a.hours);
+  const maxH = sorted[0]?.hours||1;
+
+  const cards = S.participants.map((p,i)=>{
+    const ac = AVATAR_COLORS[i%4];
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="avatar" style="background:${ac.bg};border:1.5px solid ${ac.border};color:${ac.text};">${ini(p.name)}</div>
+          <div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);">${p.name}</div>
+            <div style="font-size:12px;color:var(--textM);margin-top:2px;">${p.role||'No role assigned'}</div>
+          </div>
+        </div>
+        ${p.main?'<span class="badge badge-green">Primary</span>':''}
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--textM);margin-bottom:6px;">
+          <span>Hours logged</span><strong style="color:var(--text);">${fmt(p.hours)} hrs</strong>
+        </div>
+        ${progBar(p.hours,750,ac.text)}
+        <div style="font-size:11px;color:var(--textD);margin-top:4px;">${p.main?`${pct(p.hours,750)}% toward 750-hr REPS threshold`:`${fmt(p.hours)} hrs documented`}</div>
+      </div>
+      ${p.notes?`<div style="font-size:12px;color:var(--textD);border-top:1px solid var(--border);padding-top:10px;margin-bottom:12px;">${p.notes}</div>`:''}
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-xs" onclick="editPart(${p.id})">Edit</button>
+        ${!p.main?`<button class="btn btn-xs btn-danger" onclick="removePart(${p.id})">Remove</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const compRows = sorted.map((p,i)=>`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+      <div style="width:140px;font-size:12.5px;color:${i===0?'var(--text)':'var(--textM)'};font-weight:${i===0?600:400};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</div>
+      <div style="flex:1;">${progBar(p.hours,maxH,i===0?'var(--green)':'var(--borderL)')}</div>
+      <div style="width:75px;text-align:right;font-size:12.5px;font-weight:${i===0?600:400};color:${i===0?'var(--green)':'var(--textM)'};">${fmt(p.hours)} hrs</div>
+      ${i===0?'<span class="badge badge-green" style="font-size:10px;">✓ Leads</span>':'<div style="width:58px;"></div>'}
+    </div>`).join('');
+
+  document.getElementById('main').innerHTML = `<div class="page">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;">
+      <div>
+        <div class="page-title">Participants</div>
+        <div style="font-size:13.5px;color:var(--textM);">Track who performs activities — hours logged separately for IRS documentation.</div>
+      </div>
+      <button class="btn btn-primary" onclick="addPart()">+ Add Participant</button>
+    </div>
+
+    <div class="callout callout-amber" style="margin-bottom:20px;">
+      <span class="callout-icon">⚠</span>
+      <div>
+        <div class="callout-title">IRS STR Material Participation — Test 3</div>
+        <div class="callout-body">The primary participant must log <strong style="color:var(--text);">100+ hours AND more hours than any other individual</strong>, including property managers and contractors.</div>
+      </div>
+    </div>
+
+    <div class="g3" style="margin-bottom:20px;">${cards}</div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px;">Hours Comparison — STR Material Participation</div>
+      <div style="font-size:12px;color:var(--textM);margin-bottom:18px;">Primary filer must exceed every other participant's hours to satisfy Test 3.</div>
+      ${compRows}
+    </div>
+  </div>`;
+}
+
+function addPart() {
+  const roleOpts = ROLES.map(r=>`<option>${r}</option>`).join('');
+  openModal(`
+    <div class="modal-head"><h3>Add Participant</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label class="lbl">Full Name <span class="req">*</span></label><input class="inp" id="m-name" placeholder="e.g. Jordan Morgan"></div>
+      <div class="field"><label class="lbl">Role</label><select class="inp" id="m-role"><option value="">Select…</option>${roleOpts}</select></div>
+      <div class="check-row">
+        <input type="checkbox" id="m-main">
+        <label for="m-main">Primary filer — this person must meet the 750-hour REPS threshold</label>
+      </div>
+      <div class="field"><label class="lbl">Notes</label><textarea class="inp" id="m-notes" rows="2" placeholder="Role details, audit context…"></textarea></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="savePart(null)">Add Participant</button>
+      </div>
+    </div>`);
+}
+
+function editPart(id) {
+  const p = part(id);
+  const roleOpts = ROLES.map(r=>`<option ${p.role===r?'selected':''}>${r}</option>`).join('');
+  openModal(`
+    <div class="modal-head"><h3>Edit: ${p.name}</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label class="lbl">Full Name <span class="req">*</span></label><input class="inp" id="m-name" value="${p.name}"></div>
+      <div class="field"><label class="lbl">Role</label><select class="inp" id="m-role"><option value="">Select…</option>${roleOpts}</select></div>
+      <div class="field"><label class="lbl">Notes</label><textarea class="inp" id="m-notes" rows="2">${p.notes||''}</textarea></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="savePart(${id})">Save Changes</button>
+      </div>
+    </div>`);
+}
+
+function savePart(id) {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) { showToast('Name is required','err'); return; }
+  if (!id) {
+    const isMain = document.getElementById('m-main').checked;
+    if (isMain && S.participants.some(p=>p.main)) { showToast('Only one primary filer allowed','err'); return; }
+    S.participants.push({id:S.nextId++, name, role:document.getElementById('m-role').value, main:isMain, notes:document.getElementById('m-notes').value, active:true, hours:0});
+    showToast('Participant added ✓','ok');
+  } else {
+    S.participants = S.participants.map(p=>p.id===id?{...p,name,role:document.getElementById('m-role').value,notes:document.getElementById('m-notes').value}:p);
+    showToast('Participant updated ✓','ok');
+  }
+  closeModal(); renderParticipants();
+}
+
+function removePart(id) {
+  S.participants = S.participants.filter(p=>p.id!==id);
+  showToast('Participant removed','info'); renderParticipants();
+}
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
